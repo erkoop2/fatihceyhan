@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Kişisel Site – Basit, Supabase Yok</title>
+  <style>
+    :root{--ink:#0f172a;--muted:#475569;--line:#e2e8f0;--bg:#fff;--soft:#f8fafc}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto;color:var(--ink);background:#fff}
+    .container{max-width:1140px;margin:0 auto;padding:0 16px}
+    .header{position:sticky;top:0;background:#ffffffcc;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:10}
+    .btn{display:inline-flex;align-items:center;gap:.5rem;padding:8px 12px;border-radius:12px;border:1px solid var(--ink);background:var(--ink);color:#fff;text-decoration:none;cursor:pointer}
+    .btn.secondary{background:#fff;color:var(--ink);border:1px solid #cbd5e1}
+    .h1{font-size:clamp(28px,3vw,40px);font-weight:800;margin:0;color:var(--ink)}
+    .h2{font-size:22px;font-weight:700;margin:0 0 8px}
+    .muted{color:var(--muted)}
+    .pill{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 8px;font-size:12px}
+    .grid{display:grid;gap:12px}
+    .card{border:1px solid var(--line);border-radius:20px;background:#ffffffcc;backdrop-filter:blur(8px);padding:16px}
+    section{padding:40px 0}
+    .hero{background:linear-gradient(#eff6ff,#fff)}
+    .hero .img{width:280px;height:280px;border-radius:24px;overflow:hidden;border:4px solid #fff;box-shadow:0 10px 24px rgba(15,23,42,.15)}
+    .nav{display:none}
+    @media(min-width:900px){.nav{display:flex;gap:16px}}
+    /* modal */
+    .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4)}
+    .modal{position:fixed;inset:0;display:grid;place-items:center;padding:16px}
+    .modal-inner{width:100%;max-width:900px;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+    .prose{color:#334155}
+    .prose h2{font-size:20px;margin:16px 0 8px}
+    .prose p{margin:8px 0}
+    .switch{display:inline-block;width:46px;height:26px;border-radius:999px;background:#cbd5e1;position:relative;vertical-align:middle}
+    .switch.on{background:#0f172a}
+    .switch .dot{position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:transform .2s}
+    .switch.on .dot{transform:translateX(20px)}
+    .textarea,.input{width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:8px}
+    .rte{min-height:160px}
+    .soft{background:var(--soft)}
+    .thumb{width:112px;height:80px;border-radius:12px;border:1px solid var(--line);object-fit:cover;background:#f1f5f9}
+  </style>
+</head>
+<body>
+<header class="header">
+  <div class="container" style="height:56px;display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div style="width:32px;height:32px;background:var(--ink);color:#fff;display:grid;place-items:center;border-radius:10px;font-weight:700;font-size:12px">FC</div>
+      <div id="owner-name" style="font-weight:600">Fatih Ceyhan</div>
+    </div>
+    <nav class="nav muted">
+      <a href="#vizyon">Vizyon</a>
+      <a href="#misyon">Misyon</a>
+      <a href="#hakkimda">Hakkımda</a>
+      <a href="#duyurular">Duyurular</a>
+      <a href="#sosyal">Sosyal</a>
+      <a href="#projeler">Projeler</a>
+      <a href="#blog">Blog</a>
+      <a href="#iletisim">İletişim</a>
+      <button id="open-admin" class="btn secondary">Admin</button>
+    </nav>
+    <button id="open-admin-sm" class="btn secondary" style="display:inline-flex">Admin</button>
+  </div>
+</header>
+
+<main id="app">
+  <!-- İçerik JS ile doldurulacak -->
+</main>
+
+<!-- Admin Modal -->
+<div id="admin-modal" class="modal" style="display:none">
+  <div class="backdrop" data-close></div>
+  <div class="modal-inner">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)">
+      <div style="font-weight:600">Admin Panel</div>
+      <div style="display:flex;gap:8px">
+        <button id="save-admin" class="btn">Kaydet</button>
+        <button class="btn secondary" data-close>Kapat</button>
+      </div>
+    </div>
+    <div style="padding:12px;max-height:calc(100vh - 110px);overflow:auto">
+      <div class="grid" style="gap:16px">
+        <section class="card">
+          <div class="h2">Genel</div>
+          <div class="grid" style="gap:8;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+            <label>Ad Soyad<input id="f-name" class="input"/></label>
+            <label>Ünvan<input id="f-title" class="input"/></label>
+            <label>Şehir<input id="f-city" class="input"/></label>
+            <label>Profil Fotoğrafı URL<input id="f-avatar" class="input" placeholder="https://..."/></label>
+          </div>
+          <div class="grid" style="gap:8;grid-template-columns:1fr 220px;margin-top:8px">
+            <label class="grid">Kısa Tanıtım<textarea id="f-intro" rows="3" class="textarea"></textarea></label>
+            <label class="grid">CTA Metni<input id="f-cta" class="input"/></label>
+          </div>
+          <div class="grid" style="gap:8;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:8px">
+            <label>E-posta<input id="f-email" class="input"/></label>
+            <label>Telefon<input id="f-phone" class="input"/></label>
+            <label>Web<input id="f-website" class="input"/></label>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="h2">Görünürlük</div>
+          <div id="vis-list" class="grid" style="gap:8"></div>
+        </section>
+
+        <section class="card">
+          <div class="h2">Duyurular</div>
+          <button id="add-ann" class="btn" style="margin-bottom:8px">Duyuru Ekle</button>
+          <div id="ann-list" class="grid" style="gap:8"></div>
+        </section>
+
+        <section class="card">
+          <div class="h2">Projeler</div>
+          <button id="add-proj" class="btn" style="margin-bottom:8px">Proje Ekle</button>
+          <div id="proj-list" class="grid" style="gap:8"></div>
+        </section>
+
+        <section class="card">
+          <div class="h2">Blog</div>
+          <button id="add-blog" class="btn" style="margin-bottom:8px">Yazı Ekle</button>
+          <div id="blog-list" class="grid" style="gap:8"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Blog Modal -->
+<div id="blog-modal" class="modal" style="display:none">
+  <div class="backdrop" data-close></div>
+  <div class="modal-inner">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)">
+      <div id="bm-title" style="font-weight:600">Blog Yazısı</div>
+      <button class="btn secondary" data-close>Kapat</button>
+    </div>
+    <div style="max-height:70vh;overflow:auto">
+      <img id="bm-cover" alt="Kapak" style="width:100%;height:224px;object-fit:cover;display:none"/>
+      <div style="padding:20px">
+        <div id="bm-date" class="muted" style="font-size:12px"></div>
+        <article id="bm-content" class="prose"></article>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const LS_KEY = 'personal_site_no_backend_v1';
+  const uid = () => Math.random().toString(36).slice(2,10);
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => [...document.querySelectorAll(sel)];
+
+  const defaultData = {
+    owner:{
+      name:'Fatih Ceyhan',
+      title:'İş Geliştirme Uzmanı • Emlak & Kooperatifçilik • İçerik Üreticisi',
+      city:'Kayseri, Türkiye',
+      avatar:'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=800&auto=format&fit=crop',
+      intro:'Gayrimenkul, kooperatif ve içerik üretimi alanlarında insan odaklı projeler geliştiriyorum.',
+      ctaText:'İletişime Geç',
+      email:'iletisim@ornek.com',
+      phone:'+90 542 303 38 38',
+      website:'https://fatihceyhan.com'
+    },
+    sections:{
+      vizyon:'Sürdürülebilir ve güven veren bir ekosistem kurmak; teknoloji ve veriyi sorumlu biçimde kullanmak.',
+      misyon:'Şeffaf, ölçülebilir ve ölçeklenebilir iş modelleri ile paydaşlara değer üretmek.',
+      hakkimda:"Elektrik-Elektronik mühendisiyim. Emlak danışmanlığı, kooperatif yapılanmaları ve e-ticaret projeleri yürütüyorum. Evli ve iki çocuk babasıyım; YouTube'da Bilirkişi kanalında deneyimlerimi paylaşıyorum."
+    },
+    announcements:[
+      {id:uid(), title:'Mini Seminer', body:'Kooperatifte pay değeri yönetimi hakkında canlı yayın.', date:'2025-10-18'},
+      {id:uid(), title:'Yeni Blog', body:'Emlakta doğru fiyatlama için 7 ipucu.', date:'2025-10-12'}
+    ],
+    projects:[
+      {id:uid(), title:'FC Gayrimenkul', tag:'Emlak', desc:'Satış/Kiralama & Yatırım danışmanlığı.', link:'#'},
+      {id:uid(), title:'ERA Kooperatifi', tag:'Kooperatif', desc:'Ortak sermaye ile gayrimenkul yatırımı.', link:'#'},
+      {id:uid(), title:'HDA Xpress', tag:'E-Ticaret', desc:'Enerji depolama ve aksesuarları.', link:'#'}
+    ],
+    blog:[
+      {id:uid(), title:'Kooperatifte Şeffaflık', date:'2025-10-05', excerpt:'Raporlama, denetim ve pay sahipliği…', link:'#', cover_url:'https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?q=80&w=1200&auto=format&fit=crop', content:'<p>Şeffaflık; <strong>düzenli raporlama</strong>, erişilebilir veriler ve <em>açık karar</em> süreçleri gerektirir.</p><h2>Başlık</h2><ul><li>Rapor periyotları</li><li>Denetim mekanizması</li><li>Şeffaf metrikler</li></ul>'},
+      {id:uid(), title:'Emlakta Fiyatlama', date:'2025-09-28', excerpt:'Lokasyon, arz-talep, dönemsel etkiler…', link:'#', cover_url:'https://images.unsplash.com/photo-1560518883-ce09059eeffa?q=80&w=1200&auto=format&fit=crop', content:'<p>Doğru fiyatlama; benzerler, <strong>bölgesel trendler</strong> ve finansman koşulları ile belirlenir.</p>'}
+    ],
+    socials:{ instagramUsername:'fatihceyhan', youtubeChannelId:'UCxxxxxx' },
+    contact:{},
+    visibility:{ hero:true, vizyon:true, misyon:true, hakkimda:true, duyurular:true, sosyal:true, projeler:true, blog:true, iletisim:true, footer:true }
+  };
+
+  const state = load();
+  renderAll();
+  attachAdmin();
+
+  function load(){
+    try{ const raw = localStorage.getItem(LS_KEY); return raw? JSON.parse(raw) : JSON.parse(JSON.stringify(defaultData)); }
+    catch(e){ return JSON.parse(JSON.stringify(defaultData)); }
+  }
+  function save(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+  function reset(){ localStorage.removeItem(LS_KEY); location.reload(); }
+
+  // UI RENDERERS
+  function renderAll(){
+    $('#owner-name').textContent = state.owner.name;
+    const app = $('#app');
+    app.innerHTML = '';
+    if(state.visibility.hero) app.appendChild(renderHero());
+    if(state.visibility.vizyon) app.appendChild(renderSimple('vizyon','Vizyon','Nereye gidiyoruz?', state.sections.vizyon));
+    if(state.visibility.misyon) app.appendChild(renderSimple('misyon','Misyon','Nasıl yapıyoruz?', state.sections.misyon,true));
+    if(state.visibility.hakkimda) app.appendChild(renderSimple('hakkimda','Hakkımda','Kısa biyografi', state.sections.hakkimda));
+    if(state.visibility.duyurular) app.appendChild(renderAnnouncements());
+    if(state.visibility.sosyal) app.appendChild(renderSocial());
+    if(state.visibility.projeler) app.appendChild(renderProjects());
+    if(state.visibility.blog) app.appendChild(renderBlog());
+    if(state.visibility.iletisim) app.appendChild(renderContact());
+    if(state.visibility.footer) app.appendChild(renderFooter());
+  }
+
+  function sectionWrap(id,title,subtitle,content,tint){
+    const sec = document.createElement('section');
+    sec.id = id; if(tint) sec.classList.add('soft');
+    sec.innerHTML = `<div class="container"><div style="margin:0 0 12px"><div class="h2">${title}</div>${subtitle?`<div class='muted' style='margin-top:4px'>${subtitle}</div>`:''}</div></div>`;
+    const c = document.createElement('div'); c.className='container'; c.appendChild(content);
+    sec.appendChild(c); return sec;
+  }
+
+  function renderHero(){
+    const wrap = document.createElement('section'); wrap.className='hero';
+    const html = document.createElement('div'); html.className='container';
+    html.style.display='grid'; html.style.gridTemplateColumns='280px 1fr'; html.style.gap='24px'; html.style.alignItems='center'; html.style.padding='48px 0';
+    html.innerHTML = `
+      <div class='img'><img src='${state.owner.avatar}' alt='Profil' style='width:100%;height:100%;object-fit:cover'/></div>
+      <div>
+        <div style='display:flex;gap:8px;margin-bottom:8px'><span class='pill'>Hoş geldin</span><span class='pill'>Portfolyo</span></div>
+        <h1 class='h1'>Merhaba, ben ${state.owner.name}</h1>
+        <p class='muted' style='margin-top:8px'>${state.owner.title}</p>
+        <p class='muted' style='margin-top:12px'>${state.owner.intro}</p>
+        <a href='#iletisim' class='btn' style='margin-top:16px'>${state.owner.ctaText}</a>
+      </div>`;
+    wrap.appendChild(html); return wrap;
+  }
+
+  function renderSimple(id, title, subtitle, text, tint){
+    const content = document.createElement('div'); content.className='card muted'; content.textContent = text||'';
+    return sectionWrap(id,title,subtitle,content,tint);
+  }
+
+  function renderAnnouncements(){
+    const grid = document.createElement('div'); grid.className='grid'; grid.style.gridTemplateColumns='repeat(auto-fill,minmax(260px,1fr))';
+    state.announcements.forEach(a=>{
+      const card = document.createElement('div'); card.className='card';
+      card.innerHTML = `<div class='muted' style='font-size:12px'>${new Date(a.date).toLocaleDateString()}</div><div style='font-weight:600'>${a.title}</div><p class='muted' style='margin-top:6px'>${a.body||''}</p>`;
+      grid.appendChild(card);
+    });
+    return sectionWrap('duyurular','Duyurular','Güncel notlar',grid,true);
+  }
+
+  function renderSocial(){
+    const wrap = document.createElement('div');
+    const tabs = document.createElement('div'); tabs.style.display='inline-flex'; tabs.style.gap='2px'; tabs.style.border='1px solid #cbd5e1'; tabs.style.borderRadius='16px'; tabs.style.overflow='hidden'; tabs.style.marginBottom='12px';
+    const bInsta = document.createElement('button'); bInsta.className='btn secondary'; bInsta.textContent='Instagram';
+    const bYt = document.createElement('button'); bYt.className='btn secondary'; bYt.textContent='YouTube';
+    tabs.append(bInsta,bYt);
+    const grid = document.createElement('div');
+    function showInsta(){
+      bInsta.style.background= '#0f172a'; bInsta.style.color='#fff'; bYt.style.background='#fff'; bYt.style.color='#0f172a';
+      grid.className='grid'; grid.style.gridTemplateColumns='repeat(auto-fill,minmax(160px,1fr))'; grid.innerHTML = '';
+      Array.from({length:6}).forEach((_,i)=>{
+        const a = document.createElement('a'); a.href='#';
+        a.innerHTML = `<img src='https://picsum.photos/seed/insta${i}/420/420' style='width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:16px;border:1px solid var(--line)'/>`;
+        grid.appendChild(a);
+      })
+    }
+    function showYt(){
+      bYt.style.background= '#0f172a'; bYt.style.color='#fff'; bInsta.style.background='#fff'; bInsta.style.color='#0f172a';
+      grid.className='grid'; grid.style.gridTemplateColumns='1fr'; grid.innerHTML='';
+      Array.from({length:4}).forEach((_,i)=>{
+        const a = document.createElement('a'); a.href='#'; a.className='card'; a.style.display='flex'; a.style.gap='12px'; a.style.alignItems='center';
+        a.innerHTML = `<img src='https://picsum.photos/seed/yt${i}/640/360' style='width:160px;height:96px;object-fit:cover;border-radius:12px;border:1px solid var(--line)'/><div style='font-weight:500'>Video ${i+1}</div>`;
+        grid.appendChild(a);
+      })
+    }
+    bInsta.onclick = showInsta; bYt.onclick = showYt; showInsta();
+    wrap.append(tabs,grid);
+    const note = document.createElement('div'); note.className='card'; note.style.marginTop='12px'; note.style.fontSize='14px'; note.textContent='Gerçek zamanlı akış için API + cron + cache önerilir.';
+    const section = sectionWrap('sosyal','Instagram & YouTube','Son paylaşımlar',wrap,false); section.querySelector('.container').appendChild(note);
+    return section;
+  }
+
+  function renderProjects(){
+    const grid = document.createElement('div'); grid.className='grid'; grid.style.gridTemplateColumns='repeat(auto-fill,minmax(260px,1fr))';
+    state.projects.forEach(p=>{
+      const a = document.createElement('a'); a.href=p.link||'#'; a.className='card'; a.style.color='inherit'; a.style.textDecoration='none';
+      a.innerHTML = `<div class='pill'>${p.tag||''}</div><div style='margin-top:8px;font-weight:600'>${p.title}</div><p class='muted' style='margin-top:6px'>${p.desc||''}</p>`;
+      grid.appendChild(a);
+    })
+    return sectionWrap('projeler','Projeler','Üzerinde çalıştıklarım',grid,true);
+  }
+
+  function renderBlog(){
+    const grid = document.createElement('div'); grid.className='grid'; grid.style.gridTemplateColumns='1fr';
+    state.blog.forEach(b=>{
+      const card = document.createElement('div'); card.className='card';
+      card.innerHTML = `
+        <div style='display:flex;gap:12px'>
+          <img src='${b.cover_url||''}' class='thumb' alt='Kapak' onerror="this.style.display='none'"/>
+          <div style='flex:1;min-width:0'>
+            <div class='muted' style='font-size:12px'>${new Date(b.date).toLocaleDateString()}</div>
+            <div style='font-weight:600'>${b.title}</div>
+            <p class='muted' style='margin-top:4px;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden'>${b.excerpt||''}</p>
+            <div style='margin-top:8px;display:flex;gap:8px'>
+              <button class='btn' data-open-blog='${b.id}'>Yazıyı Aç</button>
+              <a class='btn secondary' href='${b.link||'#'}' target='_blank'>Yeni Sekme</a>
+            </div>
+          </div>
+        </div>`;
+      grid.appendChild(card);
+    });
+    const sec = sectionWrap('blog','Blog','Son yazılar',grid,false);
+    sec.addEventListener('click', e=>{
+      const t = e.target.closest('[data-open-blog]'); if(!t) return;
+      const id = t.getAttribute('data-open-blog'); const post = state.blog.find(x=>x.id===id);
+      if(!post) return;
+      $('#bm-title').textContent = post.title;
+      $('#bm-date').textContent = new Date(post.date).toLocaleDateString();
+      $('#bm-content').innerHTML = post.content || post.excerpt || '';
+      const img = $('#bm-cover'); if(post.cover_url){ img.src=post.cover_url; img.style.display='block'; } else { img.style.display='none'; }
+      openModal('#blog-modal');
+    });
+    return sec;
+  }
+
+  function renderContact(){
+    const grid = document.createElement('div'); grid.className='grid'; grid.style.gridTemplateColumns='repeat(auto-fit,minmax(220px,1fr))';
+    const c = state.owner;
+    [['mailto:'+c.email, c.email], ['tel:'+c.phone, c.phone], [c.website, c.website]].forEach(([href, text])=>{
+      if(!href||!text) return; const a = document.createElement('a'); a.href=href; a.className='card'; a.style.textDecoration='none'; a.style.color='inherit'; a.textContent=text; grid.appendChild(a);
+    });
+    return sectionWrap('iletisim','İletişim','Hızlı ulaşım',grid,true);
+  }
+  function renderFooter(){
+    const wrap = document.createElement('footer'); wrap.style.borderTop='1px solid var(--line)'; wrap.style.padding='24px 0';
+    wrap.innerHTML = `<div class='container muted' style='font-size:14px'>© ${new Date().getFullYear()} ${state.owner.name}. Tüm hakları saklıdır. <button id='reset' class='btn secondary' style='margin-left:8px'>Sıfırla</button></div>`;
+    wrap.addEventListener('click', e=>{ if(e.target.id==='reset'){ if(confirm('Tüm verileri sıfırlamak istiyor musun?')) reset(); } });
+    return wrap;
+  }
+
+  // ADMIN
+  function attachAdmin(){
+    $('#open-admin').onclick = ()=>openAdmin();
+    $('#open-admin-sm').onclick = ()=>openAdmin();
+    $('#admin-modal').addEventListener('click', e=>{ if(e.target.dataset.close!==undefined) closeModal('#admin-modal'); });
+    $('#save-admin').onclick = ()=>{ collectAdmin(); save(); renderAll(); closeModal('#admin-modal'); };
+    renderAdminLists();
+  }
+
+  function openModal(sel){ const m=$(sel); m.style.display='grid'; }
+  function closeModal(sel){ const m=$(sel); m.style.display='none'; }
+
+  function openAdmin(){
+    // Genel alanlar doldur
+    $('#f-name').value = state.owner.name||'';
+    $('#f-title').value = state.owner.title||'';
+    $('#f-city').value = state.owner.city||'';
+    $('#f-avatar').value = state.owner.avatar||'';
+    $('#f-intro').value = state.owner.intro||'';
+    $('#f-cta').value = state.owner.ctaText||'';
+    $('#f-email').value = state.owner.email||'';
+    $('#f-phone').value = state.owner.phone||'';
+    $('#f-website').value = state.owner.website||'';
+    // Görünürlük listesi
+    const visEl = $('#vis-list'); visEl.innerHTML='';
+    Object.entries(state.visibility).forEach(([k,v])=>{
+      const row = document.createElement('div'); row.className='card'; row.style.display='flex'; row.style.alignItems='center'; row.style.justifyContent='space-between';
+      row.innerHTML = `<div style='text-transform:capitalize'>${k}</div><span class='switch ${v?'on':''}' data-switch='${k}'><span class='dot'></span></span>`;
+      visEl.appendChild(row);
+    });
+    visEl.onclick = e=>{ const s=e.target.closest('[data-switch]'); if(!s) return; const key=s.getAttribute('data-switch'); s.classList.toggle('on'); state.visibility[key]=s.classList.contains('on'); };
+
+    // Listeler
+    renderAdminLists();
+    openModal('#admin-modal');
+  }
+
+  function mkAnnRow(a){
+    const row = document.createElement('div'); row.className='card';
+    row.innerHTML = `<div class='grid' style='grid-template-columns:1fr 160px 120px;gap:8px'>
+      <input class='input' value='${a.title||''}' data-bind='title'/>
+      <input class='input' value='${a.date||''}' data-bind='date'/>
+      <button class='btn secondary' data-remove>Sil</button>
+    </div>
+    <textarea class='textarea' rows='2' data-bind='body'>${a.body||''}</textarea>`;
+    row.addEventListener('input', e=>{ const k=e.target.getAttribute('data-bind'); a[k]=e.target.value; });
+    row.querySelector('[data-remove]').onclick = ()=>{ state.announcements = state.announcements.filter(x=>x!==a); row.remove(); };
+    return row;
+  }
+  function mkProjRow(p){
+    const row = document.createElement('div'); row.className='card';
+    row.innerHTML = `<div class='grid' style='grid-template-columns:1fr 140px 1fr 120px;gap:8px'>
+      <input class='input' value='${p.title||''}' data-bind='title'/>
+      <input class='input' value='${p.tag||''}' data-bind='tag'/>
+      <input class='input' value='${p.link||''}' data-bind='link'/>
+      <button class='btn secondary' data-remove>Sil</button>
+    </div>
+    <textarea class='textarea' rows='2' data-bind='desc'>${p.desc||''}</textarea>`;
+    row.addEventListener('input', e=>{ const k=e.target.getAttribute('data-bind'); p[k]=e.target.value; });
+    row.querySelector('[data-remove]').onclick = ()=>{ state.projects = state.projects.filter(x=>x!==p); row.remove(); };
+    return row;
+  }
+  function mkBlogRow(b){
+    const row = document.createElement('div'); row.className='card';
+    row.innerHTML = `<div class='grid' style='grid-template-columns:1fr 140px 1fr 120px;gap:8px'>
+      <input class='input' placeholder='Başlık' value='${b.title||''}' data-bind='title'/>
+      <input class='input' placeholder='Tarih' value='${b.date||''}' data-bind='date'/>
+      <input class='input' placeholder='Link' value='${b.link||''}' data-bind='link'/>
+      <button class='btn secondary' data-remove>Sil</button>
+    </div>
+    <input class='input' placeholder='Kapak Görseli URL' value='${b.cover_url||''}' data-bind='cover_url'/>
+    <textarea class='textarea' rows='2' placeholder='Kısa açıklama (excerpt)' data-bind='excerpt'>${b.excerpt||''}</textarea>
+    <div class='grid' style='gap:6px'>
+      <span class='muted' style='font-size:12px'>İçerik (Zengin Metin)</span>
+      <div class='textarea rte' contenteditable='true'></div>
+      <div style='display:flex;gap:6px;flex-wrap:wrap'>
+        <button class='btn secondary' data-cmd='bold'>B</button>
+        <button class='btn secondary' data-cmd='italic'><i>İ</i></button>
+        <button class='btn secondary' data-cmd='underline'><u>U</u></button>
+        <button class='btn secondary' data-cmd='h2'>H2</button>
+        <button class='btn secondary' data-cmd='ul'>• Liste</button>
+        <button class='btn secondary' data-cmd='ol'>1. Liste</button>
+        <button class='btn secondary' data-cmd='link'>Bağlantı</button>
+        <button class='btn secondary' data-cmd='clear'>Temizle</button>
+      </div>
+    </div>`;
+    const rte = row.querySelector('.rte'); rte.innerHTML = b.content||'';
+    rte.addEventListener('input', ()=> b.content = rte.innerHTML);
+    row.addEventListener('input', e=>{ const k=e.target.getAttribute('data-bind'); if(!k) return; b[k]=e.target.value; });
+    row.querySelector('[data-remove]').onclick = ()=>{ state.blog = state.blog.filter(x=>x!==b); row.remove(); };
+    row.addEventListener('click', e=>{
+      const btn = e.target.closest('[data-cmd]'); if(!btn) return; const cmd = btn.getAttribute('data-cmd');
+      if(cmd==='bold') document.execCommand('bold');
+      else if(cmd==='italic') document.execCommand('italic');
+      else if(cmd==='underline') document.execCommand('underline');
+      else if(cmd==='h2') document.execCommand('formatBlock', false, 'H2');
+      else if(cmd==='ul') document.execCommand('insertUnorderedList');
+      else if(cmd==='ol') document.execCommand('insertOrderedList');
+      else if(cmd==='link'){ const url=prompt('URL'); if(url) document.execCommand('createLink', false, url); }
+      else if(cmd==='clear'){ rte.innerHTML=''; b.content=''; }
+      rte.focus();
+    });
+    return row;
+  }
+
+  function renderAdminLists(){
+    // Add buttons
+    $('#add-ann').onclick = ()=>{ state.announcements.unshift({id:uid(), title:'Yeni Duyuru', body:'Metin', date:new Date().toISOString().slice(0,10)}); paintLists(); };
+    $('#add-proj').onclick = ()=>{ state.projects.unshift({id:uid(), title:'Yeni Proje', tag:'Kategori', desc:'Kısa açıklama', link:'#'}); paintLists(); };
+    $('#add-blog').onclick = ()=>{ state.blog.unshift({id:uid(), title:'Yeni Yazı', date:new Date().toISOString().slice(0,10), excerpt:'', link:'#', cover_url:'', content:''}); paintLists(); };
+    paintLists();
+  }
+  function paintLists(){
+    const ann = $('#ann-list'); ann.innerHTML=''; state.announcements.forEach(a=> ann.appendChild(mkAnnRow(a)));
+    const pr = $('#proj-list'); pr.innerHTML=''; state.projects.forEach(p=> pr.appendChild(mkProjRow(p)));
+    const bl = $('#blog-list'); bl.innerHTML=''; state.blog.forEach(b=> bl.appendChild(mkBlogRow(b)));
+  }
+
+  function collectAdmin(){
+    state.owner.name = $('#f-name').value.trim();
+    state.owner.title = $('#f-title').value.trim();
+    state.owner.city = $('#f-city').value.trim();
+    state.owner.avatar = $('#f-avatar').value.trim();
+    state.owner.intro = $('#f-intro').value.trim();
+    state.owner.ctaText = $('#f-cta').value.trim();
+    state.owner.email = $('#f-email').value.trim();
+    state.owner.phone = $('#f-phone').value.trim();
+    state.owner.website = $('#f-website').value.trim();
+  }
+
+})();
+</script>
+</body>
+</html>
